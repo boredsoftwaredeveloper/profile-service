@@ -55,7 +55,7 @@ public class AchievementController {
      * @param dto the {@link AchievementDTO} containing the achievement data to save
      * @return the saved {@link AchievementDTO}
      */
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('OWNER')")
     @PostMapping
     public AchievementDTO addAchievement(@RequestBody AchievementDTO dto) {
         return achievementService.addAchievement(dto);
@@ -68,7 +68,7 @@ public class AchievementController {
      * @param dto           the {@link AchievementDTO} with updated data
      * @return the updated {@link AchievementDTO}
      */
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('OWNER')")
     @PutMapping("/{achievementId}")
     public AchievementDTO updateAchievement(@PathVariable Long achievementId, @RequestBody AchievementDTO dto) {
         return achievementService.updateAchievement(achievementId, dto);
@@ -80,7 +80,7 @@ public class AchievementController {
      * @param achievementId the ID of the achievement to delete
      * @return {@code true} if the achievement was deleted, {@code false} otherwise
      */
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('OWNER')")
     @DeleteMapping("/{achievementId}")
     public boolean deleteAchievement(@PathVariable Long achievementId) {
         return achievementService.deleteAchievement(achievementId);
