@@ -55,7 +55,7 @@ public class ExperienceController {
      * @param dto the {@link ExperienceDTO} containing the experience data to save
      * @return the saved {@link ExperienceDTO}
      */
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('OWNER')")
     @PostMapping
     public ExperienceDTO addExperience(@RequestBody ExperienceDTO dto) {
         return experienceService.addExperience(dto);
@@ -68,7 +68,7 @@ public class ExperienceController {
      * @param dto          the {@link ExperienceDTO} with updated data
      * @return the updated {@link ExperienceDTO}
      */
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('OWNER')")
     @PutMapping("/{experienceId}")
     public ExperienceDTO updateExperience(@PathVariable Long experienceId, @RequestBody ExperienceDTO dto) {
         return experienceService.updateExperience(experienceId, dto);
@@ -80,7 +80,7 @@ public class ExperienceController {
      * @param experienceId the ID of the experience to delete
      * @return {@code true} if the experience was deleted, {@code false} otherwise
      */
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('OWNER')")
     @DeleteMapping("/{experienceId}")
     public boolean deleteExperience(@PathVariable Long experienceId) {
         return experienceService.deleteExperience(experienceId);

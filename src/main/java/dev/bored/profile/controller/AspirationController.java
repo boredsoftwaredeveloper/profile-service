@@ -55,7 +55,7 @@ public class AspirationController {
      * @param dto the {@link AspirationDTO} containing the aspiration data to save
      * @return the saved {@link AspirationDTO}
      */
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('OWNER')")
     @PostMapping
     public AspirationDTO addAspiration(@RequestBody AspirationDTO dto) {
         return aspirationService.addAspiration(dto);
@@ -68,7 +68,7 @@ public class AspirationController {
      * @param dto          the {@link AspirationDTO} with updated data
      * @return the updated {@link AspirationDTO}
      */
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('OWNER')")
     @PutMapping("/{aspirationId}")
     public AspirationDTO updateAspiration(@PathVariable Long aspirationId, @RequestBody AspirationDTO dto) {
         return aspirationService.updateAspiration(aspirationId, dto);
@@ -80,7 +80,7 @@ public class AspirationController {
      * @param aspirationId the ID of the aspiration to delete
      * @return {@code true} if the aspiration was deleted, {@code false} otherwise
      */
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('OWNER')")
     @DeleteMapping("/{aspirationId}")
     public boolean deleteAspiration(@PathVariable Long aspirationId) {
         return aspirationService.deleteAspiration(aspirationId);

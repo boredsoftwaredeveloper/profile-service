@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(ExperienceController.class)
 @Import({SecurityConfig.class, CommonExceptionHandler.class})
-@WithMockUser
+@WithMockUser(roles = "OWNER")
 class ExperienceControllerTest {
 
     @Autowired

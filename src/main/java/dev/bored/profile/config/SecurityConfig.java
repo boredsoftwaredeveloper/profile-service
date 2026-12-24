@@ -1,6 +1,5 @@
 package dev.bored.profile.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -10,9 +9,6 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
@@ -20,9 +16,10 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 /**
  * Spring Security configuration for the Profile REST API.
  * <p>
- * Validates Supabase-issued JWTs (HS256) on every request. Read endpoints
- * are public so anyone can view the portfolio. Write endpoints require a
- * valid JWT — only the authenticated portfolio owner can mutate data.
+ * Validates the JWTs issued by the auth service on every request. The decoder is built by Spring Boot from
+ * {@code spring.security.oauth2.resourceserver.jwt.*} (ES256 signature, issuer and the {@code bored-api} audience);
+ * common-lib adds the {@code roles} claim as {@code ROLE_*} authorities and the revoked-session check. Read endpoints
+ * are public so anyone can view the portfolio; every write needs the {@code OWNER} role.
  * </p>
  *
  * @author Bored Software Developer
@@ -32,9 +29,6 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-
-    @Value("${supabase.jwks-uri}")
-    private String jwksUri;
 
     /**
      * Defines the HTTP security filter chain.
@@ -72,29 +66,12 @@ public class SecurityConfig {
     }
 
     /**
-     * Creates a JWT decoder that validates Supabase tokens using ES256.
-     * <p>
-     * Supabase signs JWTs with an asymmetric ECDSA P-256 key. Public keys are
-     * fetched from the project's JWKS endpoint (cached by Nimbus) and used
-     * to verify incoming tokens.
-     * </p>
-     *
-     * @return the configured {@link JwtDecoder}
-     */
-    @Bean
-    public JwtDecoder jwtDecoder() {
-        return NimbusJwtDecoder.withJwkSetUri(jwksUri)
-                .jwsAlgorithm(SignatureAlgorithm.ES256)
-                .build();
-    }
-
-    /**
      * Resolves the bearer token for Spring Security.
      * <p>
      * When routed through the API Gateway on Cloud Run, the {@code Authorization}
      * header carries the Google-signed OIDC ID token used by Cloud Run for
      * service-to-service ingress auth — that token is meant for Cloud Run, not
-     * for us. The gateway stashes the caller's original Supabase JWT in
+     * for us. The gateway stashes the signed-in user's access token in
      * {@code X-Forwarded-Authorization}; we read from that header first so
      * Spring Security never sees the Google ID token. We fall back to the
      * standard {@code Authorization} header for local development and any

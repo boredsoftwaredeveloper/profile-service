@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(ProfileController.class)
 @Import({SecurityConfig.class, CommonExceptionHandler.class})
-@WithMockUser
+@WithMockUser(roles = "OWNER")
 class ProfileControllerTest {
 
     @Autowired
